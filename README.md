@@ -1,0 +1,1 @@
+# laravel-syntax-icu-i18n-translator
