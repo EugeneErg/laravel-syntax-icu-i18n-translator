@@ -105,6 +105,8 @@ final class LaravelSyntaxTest extends TestCase
         yield 'conditions only' => ['en', '{1} one|[2,5] some'];
 
         yield 'spaces around forms' => ['en', ' apple | apples '];
+
+        yield 'a number no condition matches' => ['en', '{1} :count file was deleted|[2,*] :count files were deleted'];
     }
 
     /**
@@ -143,6 +145,28 @@ final class LaravelSyntaxTest extends TestCase
         yield 'one form language' => ['ja', '{count, plural, other {# 個}}'];
 
         yield 'one form language with an exception' => ['ja', '{count, plural, =1 {一つ} other {# 個}}'];
+
+        yield 'spaces around a form' => ['ru', '{count, plural, =0 { # файлов удалено} one {# файл удалён} few {# файла удалены} many {# файлов удалены} other {# файла удалены}}'];
+    }
+
+    /**
+     * The line is checked against Laravel itself: should a Laravel version choose otherwise, the line is not written.
+     */
+    #[Test]
+    public function aLineLaravelShowsOtherwiseIsRefused(): void
+    {
+        $selector = new class() extends MessageSelector {
+            public function choose($line, $number, $locale)
+            {
+                return $number === 7 ? 'seven' : parent::choose($line, $number, $locale);
+            }
+        };
+        $syntax = new LaravelSyntax(selector: $selector);
+
+        $this->expectException(LaravelSyntaxException::class);
+        $this->expectExceptionMessage('The Laravel form of the message does not show the same text for 7.');
+
+        $syntax->fromIcu((new Parser())->parse('{count, plural, one {# apple} other {# apples}}'), 'en');
     }
 
     #[Test]
@@ -190,8 +214,6 @@ final class LaravelSyntaxTest extends TestCase
         yield 'a placeholder Laravel cannot name' => ['{0}', 'placeholder'];
 
         yield 'a form that looks like a condition' => ['{count, plural, one {[1] x} other {y}}', 'condition'];
-
-        yield 'trimmed exact text' => ['{count, plural, =0 { none } other {x}}', 'same text'];
     }
 
     #[Test]
@@ -237,7 +259,8 @@ final class LaravelSyntaxTest extends TestCase
             $replace[':' . $name] = $value;
         }
 
-        return strtr($chosen, $replace);
+        // spaces at the ends of a form are not part of it (see PluralRules::choose())
+        return strtr(trim($chosen), $replace);
     }
 
     private function icu(string $icu, int $number, string $locale): string
@@ -245,6 +268,7 @@ final class LaravelSyntaxTest extends TestCase
         $formatter = MessageFormatter::create($locale, $icu);
         $result = $formatter->format(['count' => $number, ...self::ARGUMENTS]);
         $this->assertIsString($result, $icu);
+        $result = trim($result);
 
         // "#" groups digits ("10,000"); Laravel shows the bare number, and so does the line written back
         return (string) preg_replace('/(?<=\\d)[,.\\x{00A0}\\x{202F}](?=\\d{3})/u', '', $result);

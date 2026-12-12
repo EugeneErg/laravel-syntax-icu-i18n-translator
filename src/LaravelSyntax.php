@@ -15,6 +15,7 @@ use EugeneErg\LaravelSyntaxIcuI18nTranslator\Internal\Placeholders;
 use EugeneErg\LaravelSyntaxIcuI18nTranslator\Internal\PluralExporter;
 use EugeneErg\LaravelSyntaxIcuI18nTranslator\Internal\PluralImporter;
 use EugeneErg\LaravelSyntaxIcuI18nTranslator\Internal\PluralRules;
+use Illuminate\Translation\MessageSelector;
 
 use function array_slice;
 use function count;
@@ -36,8 +37,9 @@ final readonly class LaravelSyntax implements MessageSyntaxInterface
     public function __construct(
         private Parser $parser = new Parser(),
         private Placeholders $placeholders = new Placeholders(),
-        PluralRules $rules = new PluralRules(),
+        MessageSelector $selector = new MessageSelector(),
     ) {
+        $rules = new PluralRules($selector);
         $this->importer = new PluralImporter($rules, $placeholders);
         $this->exporter = new PluralExporter($rules, $placeholders);
     }
