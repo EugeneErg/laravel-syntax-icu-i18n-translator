@@ -81,6 +81,9 @@ Notes:
   Laravel has no fraction rules, so `other` is dropped on the way back.
 - `#` shows the number as the locale writes it (`10,000`), Laravel shows `10000`. This matters only while the
   message is in ICU: the line written back has `:count` again.
+- Spaces at the ends of a form are not part of it. Laravel trims a form chosen by a condition, but not one it
+  falls back to: `{1} :count file|[2,*] :count files` shows " 0 files" for 0. Both ways the text is taken without
+  them, so such a line comes back from a translation as `{1} :count file|[2,*] :count files`, not as an error.
 - The locale goes to Laravel as it is: `MessageSelector` knows `pt_BR` but not `pt-BR`. Use the locale
   strings your application uses.
 
@@ -92,8 +95,7 @@ Notes:
 - a plural over a variable other than `count` (trans_choice fills `:count`), or with `offset`;
 - dates, times and formatted numbers (`{n, number, percent}`); a plain `{n, number}` becomes `:n`;
 - `|` in text: Laravel would split the line on it;
-- a plural form that starts like a condition (`[1] …`), or a condition text with spaces at its ends,
-  which Laravel trims.
+- a plural form that starts like a condition (`[1] …`).
 
 Text around a plural is moved into each form: `You have {count, plural, one {# apple} other {# apples}}`
 becomes `You have :count apple|You have :count apples`.

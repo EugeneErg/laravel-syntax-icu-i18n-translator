@@ -73,13 +73,17 @@ final class PluralRules
     }
 
     /**
-     * What Laravel's trans_choice() shows for the number, before replacements.
+     * What Laravel's trans_choice() shows for the number, before replacements, without spaces at its ends.
+     *
+     * Laravel trims a form chosen by a condition, but not one it falls back to when no condition matches:
+     * "{1} :count file|[2,*] :count files" shows " 0 files" for 0. Such spaces are not part of the text, and no
+     * line could show them again for a number that has a condition of its own.
      */
     public function choose(string $line, int $number, string $locale): string
     {
         $chosen = $this->selector->choose($line, $number, $locale);
 
-        return is_string($chosen) ? $chosen : '';
+        return is_string($chosen) ? trim($chosen) : '';
     }
 
     public function index(string $locale, int $number): int

@@ -35,7 +35,8 @@ final readonly class PluralExporter
         if ($plural->offset !== 0) {
             throw LaravelSyntaxException::noLaravelForm('a plural offset');
         }
-        $options = array_map(fn (Types $option): string => $this->placeholders->fromIcu($option, $plural->value), $plural->getOptions());
+        // spaces at the ends of a form are not shown by Laravel for a number with a condition (see PluralRules::choose())
+        $options = array_map(fn (Types $option): string => trim($this->placeholders->fromIcu($option, $plural->value)), $plural->getOptions());
         $bound = (float) max([0, ...array_map('intval', array_keys($plural->numbers))]);
         $texts = [];
         $indexes = [];
