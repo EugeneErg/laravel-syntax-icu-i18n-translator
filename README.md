@@ -116,3 +116,5 @@ number from 0 to 999.
 | 1.x — LTS | 2026-12-01 | until 2.0 | until 2028-12-01 |
 
 What the rows promise, and how to report a vulnerability: the [support policy](https://github.com/EugeneErg/.github/blob/main/SUPPORT.md) and the [security policy](https://github.com/EugeneErg/.github/blob/main/SECURITY.md).
+
+What changed in each version: [releases](https://github.com/EugeneErg/laravel-syntax-icu-i18n-translator/releases).
